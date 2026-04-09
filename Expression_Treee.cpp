@@ -1,117 +1,118 @@
 #include <iostream>
 using namespace std;
 
-
 struct ETNode
 {
-    char data;
+    string data;
     ETNode* left;
     ETNode* right;
 };
 
 ETNode* root = NULL;
 
-int precedence (char ch)
+// -------- PRECEDENCE --------
+int precedence (string ch)
 {
-    switch (ch)
+    if (ch == "*" || ch == "/" || ch == "%") 
     {
-    case '*':
-    case '/':
-    case '%':
-     return 5;
-
-    case '+':
-    case '-':
-     return 4;
-
-    case '=':
-    case '<':
-    case '>':
-     return 3; 
-
-    case '&':
-     return 2;
-    
-    case '|':
-     return 1; 
-    
-    default:
-     return 0;
+        return 5;
     }
-}
-
-bool isOperator (char exp)
-{
-    return (exp == '*' || exp == '%' || exp == '/' || exp == '+' || exp == '-' ||
-            exp == '>' || exp == '<' || exp == '=' || exp == '&' || exp == '|' );
-}
-
-ETNode* insertData (ETNode* current, char data)
-{
-
-    if (current == NULL)
+    else if (ch == "+" || ch == "-") 
     {
-    ETNode* temp = new ETNode();    
-    temp->data = data;
-    temp->left = NULL;
-    temp->right = NULL;
-    if (current == NULL)
-    {
-        current = temp;
+        return 4;
     }
-    return temp;
-    }
-     if (isOperator(data) && isOperator(current->data))
+    else if (ch == "=" || ch == "<" || ch == ">") 
     {
-        if (precedence(data) <= precedence(current->data))
-        {
-            current->left = insertData (current->left, data);
-        }
-        else 
-        {
-            current->right = insertData (current->right, data);
-        }
+        return 3;
     }
-    else if (data < current->data)
+    else if (ch == "&" || ch == "&&") 
     {
-      current->left = insertData (current->left, data);   
+        return 2;
+    }
+    else if (ch == "|" || ch == "||") 
+    {
+        return 1;
     }
     else 
     {
-        current->right = insertData (current->right, data);
+        return 0;
     }
-    
-    return current;
 }
 
-ETNode* searchData (ETNode* current, char data)
+
+// -------- OPERATOR CHECK --------
+bool isOperator (string exp)
+{
+    return (exp == "*" || exp == "%" || exp == "/" || exp == "+" || exp == "-" ||
+            exp == ">" || exp == "<" || exp == "=" || exp == "&" || exp == "&&" ||
+            exp == "|" || exp == "||");
+}
+
+// -------- INSERT --------
+ETNode* insertData (ETNode* current, string data)
 {
     if (current == NULL)
     {
-        cout << "Value Not Found in Tree. " << endl;
+        ETNode* temp = new ETNode();
+        temp->data = data;
+        temp->left = NULL;
+        temp->right = NULL;
+        return temp;
+    }
+
+    if (isOperator(data) && isOperator(current->data))
+    {
+        if (precedence(data) <= precedence(current->data))
+            {
+                current->left = insertData(current->left, data);
+            }
+        else
+            {
+                current->right = insertData(current->right, data);
+            }
+    }
+    else if (data < current->data)
+    {
+        current->left = insertData(current->left, data);
+    }
+    else
+    {
+        current->right = insertData(current->right, data);
+    }
+
+    return current;
+}
+
+// -------- SEARCH --------
+ETNode* searchData (ETNode* current, string data)
+{
+    if (current == NULL)
+    {
+        cout << "Value Not Found in Tree.\n";
         return NULL;
     }
 
     if (current->data == data)
     {
-        cout << "Value Found..." << endl;
+        cout << "Value Found...\n";
         return current;
     }
     else if (current->data > data)
-    {
-        return searchData (current->left, data);
-    }
-    else 
-    {
-        return searchData (current->right, data);
-    }
+        {
+            return searchData(current->left, data);
+        }
+    else
+       {
+         return searchData(current->right, data);
+       }
 }
 
-ETNode* deleteData (ETNode* current, char data)
+// -------- DELETE --------
+ETNode* deleteData (ETNode* current, string data)
 {
     if (current == NULL)
     {
-        cout << "Tree is Empty. " << endl;
+        cout << "Tree is Empty.\n";
         return NULL;
     }
 
@@ -120,64 +121,60 @@ ETNode* deleteData (ETNode* current, char data)
         if (current->left == NULL && current->right == NULL)
         {
             delete current;
-            cout << "Deleted Successfully. " << endl;
+            cout << "Deleted Successfully.\n";
             return NULL;
         }
         if (current->left == NULL)
         {
             ETNode* temp = current->right;
             delete current;
-            cout << "Deleted Successfully. " << endl;
+            cout << "Deleted Successfully.\n";
             return temp;
         }
         if (current->right == NULL)
         {
             ETNode* temp = current->left;
             delete current;
-            cout << "Deleted Successfully. " << endl;
+            cout << "Deleted Successfully.\n";
             return temp;
         }
-        if (current->left != NULL && current->right != NULL)
-        {
-            ETNode* temp = current->right;
-            while (temp->left != NULL)
-            {
-                temp = temp->left;
-            }
-            current->data = temp->data;
-            current->right = deleteData (current->right, temp->data);
-        }
-    }
 
+        ETNode* temp = current->right;
+        while (temp->left != NULL)
+            temp = temp->left;
+
+        current->data = temp->data;
+        current->right = deleteData(current->right, temp->data);
+    }
     else if (current->data > data)
     {
-        current->left = deleteData (current->left, data);
+        current->left = deleteData(current->left, data);
     }
     else
     {
-        current->right = deleteData (current->right, data);
+        current->right = deleteData(current->right, data);
     }
 
     return current;
 }
 
-
+// -------- TRAVERSALS --------
 void preorder (ETNode* current)
 {
-   if (current != NULL)
-   {
-     cout << current->data << " ";
-     preorder (current->left);
-     preorder (current->right);
-   }
+    if (current != NULL)
+    {
+        cout << current->data << " ";
+        preorder(current->left);
+        preorder(current->right);
+    }
 }
 
 void postOrder (ETNode* current)
 {
     if (current != NULL)
     {
-        postOrder (current->left);
-        postOrder (current->right);
+        postOrder(current->left);
+        postOrder(current->right);
         cout << current->data << " ";
     }
 }
@@ -186,18 +183,19 @@ void inorder (ETNode* current)
 {
     if (current != NULL)
     {
-        inorder (current->left);
+        inorder(current->left);
         cout << current->data << " ";
-        inorder (current->right);
+        inorder(current->right);
     }
 }
 
-int main () 
+// -------- MAIN --------
+int main ()
 {
     int choice;
-    char data;
-    
-    while (true)
+    string data;
+
+      while (true)
     {
         cout << endl;
         cout <<  "1. Insert." << endl;
@@ -214,44 +212,42 @@ int main ()
         {
             cout << "Enter Data : ";
             cin >> data;
-           root = insertData (root, data); 
+            root = insertData(root, data);
         }
         else if (choice == 2)
         {
-         cout << "Enter Data : ";
+            cout << "Enter Data : ";
             cin >> data;
-            searchData (root, data);
+            searchData(root, data);
         }
         else if (choice == 3)
         {
-             cout << "Enter Data : ";
+            cout << "Enter Data : ";
             cin >> data;
-         root = deleteData (root, data);
+            root = deleteData(root, data);
         }
         else if (choice == 4)
         {
-           preorder (root);
+            preorder(root);
         }
         else if (choice == 5)
         {
-            postOrder (root);
+            postOrder(root);
         }
         else if (choice == 6)
         {
-            inorder (root);
+            inorder(root);
         }
         else if (choice == 7)
         {
             cout << "Exit Successfully." << endl;
             break;
         }
-        else 
+        else
         {
-            cout << "Enter Correct Choice ! " << endl;  
+            cout << "Invalid Choice!" << endl;
         }
     }
+
     return 0;
 }
-
-
-
